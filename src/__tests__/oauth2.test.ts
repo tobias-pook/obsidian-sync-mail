@@ -16,7 +16,8 @@ describe('OAuth2Manager', () => {
     syncFolders: ['INBOX'],
     destinationFolder: 'Emails',
     daysToSync: 180,
-    archivalThreshold: 30,
+    maxFileAge: 180,
+    autoDeleteOldFiles: true,
     autoSyncEnabled: false,
     autoSyncInterval: 30
   };

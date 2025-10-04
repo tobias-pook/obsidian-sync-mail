@@ -22,8 +22,8 @@ Securely fetch emails from an IMAP server and convert them to Markdown files in 
 - **Secure Storage**: Credentials stored securely within Obsidian's plugin data
 
 ### Syncing & Archival
-- **Deletion Sync**: Automatically remove local files when emails are deleted on the server
-- **Configurable Archival**: Set a threshold to protect older emails from deletion
+- **Age-Based Cleanup**: Automatically delete email files older than a configurable age (default: 180 days)
+- **Optional Auto-Delete**: Toggle to disable automatic deletion of old files
 - **State Tracking**: Maintain a persistent map of processed emails to prevent duplicates
 
 ### User Interface
@@ -54,6 +54,17 @@ Securely fetch emails from an IMAP server and convert them to Markdown files in 
    ```
 
 4. Reload Obsidian and enable "Email Sync" in Settings → Community plugins
+
+### Quick Installation Script
+
+Alternatively, you can use the provided installation script:
+
+1. Edit `install-plugin.sh` and set `VAULT_PATH` to your Obsidian vault path
+2. Run the script:
+   ```bash
+   ./install-plugin.sh
+   ```
+3. Follow the instructions to enable the plugin in Obsidian
 
 ## Configuration
 
@@ -95,7 +106,8 @@ For OAuth2 authentication with Gmail or Outlook:
 - **Sync Folders**: Comma-separated list of folders to sync (e.g., `INBOX, Sent`)
 - **Destination Folder**: Folder in your vault where emails will be stored
 - **Days to Sync**: Number of days back to sync emails from
-- **Archival Threshold**: Days after which deleted emails are permanently archived (0 = disable deletion sync)
+- **Maximum File Age**: Maximum age in days for email files (older files will be automatically deleted)
+- **Auto Delete Old Files**: Toggle to automatically delete email files older than the maximum file age
 
 ### Automatic Sync
 

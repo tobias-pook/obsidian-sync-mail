@@ -4,7 +4,7 @@
 	"version": "1.0.0",
 	"minAppVersion": "0.15.0",
 	"description": "Securely sync emails from IMAP servers to Markdown files in your Obsidian vault.",
-	"author": "Email Sync Plugin",
+	"author": "Tobias Pook and Claude 4.5 Sonnet",
 	"authorUrl": "https://github.com/obsidian-community",
 	"fundingUrl": "https://obsidian.md/pricing",
 	"isDesktopOnly": true

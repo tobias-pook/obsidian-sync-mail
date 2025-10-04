@@ -104,7 +104,7 @@ export class SyncManager {
   }
 
   private async handleDeletedEmails(): Promise<void> {
-    if (this.settings.archivalThreshold === 0) {
+    if (!this.settings.autoDeleteOldFiles) {
       return;
     }
 
@@ -121,14 +121,12 @@ export class SyncManager {
 
     const emailsToDelete: EmailUID[] = [];
     const cutoffDate = new Date();
-    cutoffDate.setDate(cutoffDate.getDate() - this.settings.archivalThreshold);
+    cutoffDate.setDate(cutoffDate.getDate() - this.settings.maxFileAge);
 
     for (const [uid, emailUID] of this.emailUIDs) {
-      if (!currentUIDs.has(uid)) {
-        const emailDate = new Date(emailUID.lastModified);
-        if (emailDate < cutoffDate) {
-          emailsToDelete.push(emailUID);
-        }
+      const emailDate = new Date(emailUID.lastModified);
+      if (emailDate < cutoffDate) {
+        emailsToDelete.push(emailUID);
       }
     }
 
@@ -145,7 +143,7 @@ export class SyncManager {
     }
 
     if (emailsToDelete.length > 0) {
-      new Notice(`Deleted ${emailsToDelete.length} archived emails.`);
+      new Notice(`Deleted ${emailsToDelete.length} old emails (older than ${this.settings.maxFileAge} days).`);
     }
   }
 

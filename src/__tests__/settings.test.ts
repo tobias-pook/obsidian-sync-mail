@@ -13,7 +13,8 @@ describe('Settings', () => {
       expect(DEFAULT_SETTINGS).toHaveProperty('syncFolders');
       expect(DEFAULT_SETTINGS).toHaveProperty('destinationFolder');
       expect(DEFAULT_SETTINGS).toHaveProperty('daysToSync');
-      expect(DEFAULT_SETTINGS).toHaveProperty('archivalThreshold');
+      expect(DEFAULT_SETTINGS).toHaveProperty('maxFileAge');
+      expect(DEFAULT_SETTINGS).toHaveProperty('autoDeleteOldFiles');
       expect(DEFAULT_SETTINGS).toHaveProperty('autoSyncEnabled');
       expect(DEFAULT_SETTINGS).toHaveProperty('autoSyncInterval');
     });
@@ -25,7 +26,8 @@ describe('Settings', () => {
       expect(DEFAULT_SETTINGS.syncFolders).toEqual(['INBOX', 'Sent']);
       expect(DEFAULT_SETTINGS.destinationFolder).toBe('Emails');
       expect(DEFAULT_SETTINGS.daysToSync).toBe(180);
-      expect(DEFAULT_SETTINGS.archivalThreshold).toBe(30);
+      expect(DEFAULT_SETTINGS.maxFileAge).toBe(180);
+      expect(DEFAULT_SETTINGS.autoDeleteOldFiles).toBe(true);
       expect(DEFAULT_SETTINGS.autoSyncEnabled).toBe(false);
       expect(DEFAULT_SETTINGS.autoSyncInterval).toBe(30);
     });
@@ -124,17 +126,17 @@ describe('Settings', () => {
       expect(errors).toContain('Days to sync must be at least 1');
     });
 
-    it('should return error for negative archival threshold', () => {
+    it('should return error for invalid maximum file age', () => {
       const invalidSettings: EmailSyncSettings = {
         ...DEFAULT_SETTINGS,
         imapHost: 'imap.gmail.com',
         username: 'test@example.com',
         password: 'password123',
-        archivalThreshold: -1
+        maxFileAge: 0
       };
 
       const errors = validateSettings(invalidSettings);
-      expect(errors).toContain('Archival threshold cannot be negative');
+      expect(errors).toContain('Maximum file age must be at least 1 day');
     });
 
     it('should return error for empty sync folders', () => {

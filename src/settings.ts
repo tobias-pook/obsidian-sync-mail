@@ -16,7 +16,8 @@ export const DEFAULT_SETTINGS: EmailSyncSettings = {
   syncFolders: ['INBOX', 'Sent'],
   destinationFolder: 'Emails',
   daysToSync: 180,
-  archivalThreshold: 30,
+  maxFileAge: 180,
+  autoDeleteOldFiles: true,
   autoSyncEnabled: false,
   autoSyncInterval: 30
 };
@@ -56,8 +57,8 @@ export function validateSettings(settings: EmailSyncSettings): string[] {
     errors.push('Days to sync must be at least 1');
   }
 
-  if (settings.archivalThreshold < 0) {
-    errors.push('Archival threshold cannot be negative');
+  if (settings.maxFileAge < 1) {
+    errors.push('Maximum file age must be at least 1 day');
   }
 
   if (settings.autoSyncEnabled && settings.autoSyncInterval < 1) {

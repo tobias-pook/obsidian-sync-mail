@@ -182,17 +182,27 @@ export class EmailSyncSettingTab extends PluginSettingTab {
         }));
 
     new Setting(containerEl)
-      .setName('Archival Threshold')
-      .setDesc('Days after which deleted emails are permanently archived (0 = disable deletion sync)')
+      .setName('Maximum File Age')
+      .setDesc('Maximum age in days for email files (older files will be automatically deleted)')
       .addText(text => text
-        .setPlaceholder('30')
-        .setValue(this.plugin.settings.archivalThreshold.toString())
+        .setPlaceholder('180')
+        .setValue(this.plugin.settings.maxFileAge.toString())
         .onChange(async (value) => {
           const days = parseInt(value);
           if (!isNaN(days)) {
-            this.plugin.settings.archivalThreshold = days;
+            this.plugin.settings.maxFileAge = days;
             await this.plugin.saveSettings();
           }
+        }));
+
+    new Setting(containerEl)
+      .setName('Auto Delete Old Files')
+      .setDesc('Automatically delete email files older than the maximum file age')
+      .addToggle(toggle => toggle
+        .setValue(this.plugin.settings.autoDeleteOldFiles)
+        .onChange(async (value) => {
+          this.plugin.settings.autoDeleteOldFiles = value;
+          await this.plugin.saveSettings();
         }));
 
     new Setting(containerEl)

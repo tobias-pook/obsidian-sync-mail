@@ -12,7 +12,8 @@ export interface EmailSyncSettings {
   syncFolders: string[];
   destinationFolder: string;
   daysToSync: number;
-  archivalThreshold: number;
+  maxFileAge: number;
+  autoDeleteOldFiles: boolean;
   autoSyncEnabled: boolean;
   autoSyncInterval: number;
 }
