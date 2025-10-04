@@ -1,94 +1,223 @@
-# Obsidian Sample Plugin
+# Email Sync for Obsidian
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+Securely fetch emails from an IMAP server and convert them to Markdown files in your Obsidian vault.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+## Features
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open Sample Modal" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and output 'click' to the console.
-- Registers a global interval which logs 'setInterval' to the console.
+### Core Functionality
+- **Email Fetching**: Connect to any IMAP server and fetch emails from multiple folders
+- **Folder Selection**: Process emails from Inbox, Sent, and custom folders
+- **Time-Based Filtering**: Fetch emails from a configurable time period (default: 180 days)
+- **Markdown Conversion**: Convert emails to clean, readable Markdown format
+- **Smart File Naming**: Generate unique, sanitized filenames based on date and subject
 
-## First time developing plugins?
+### Authentication & Security
+- **Dual Auth Methods**:
+  - Username/Password authentication
+  - OAuth2 authentication for Gmail and Outlook
+- **Flexible Connection Security**:
+  - SSL/TLS (recommended)
+  - STARTTLS
+  - Unencrypted (with warning)
+- **Secure Storage**: Credentials stored securely within Obsidian's plugin data
 
-Quick starting guide for new plugin devs:
+### Syncing & Archival
+- **Deletion Sync**: Automatically remove local files when emails are deleted on the server
+- **Configurable Archival**: Set a threshold to protect older emails from deletion
+- **State Tracking**: Maintain a persistent map of processed emails to prevent duplicates
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `main.ts` to `main.js`.
-- Make changes to `main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+### User Interface
+- **Settings Tab**: Comprehensive configuration interface
+- **Ribbon Icon**: Quick access to manual sync
+- **Command Palette**: Commands for sync and connection testing
+- **Automatic Sync**: Optional background syncing at configurable intervals
 
-## Releasing new releases
+## Installation
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+### From Source
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+1. Clone this repository into your Obsidian plugins folder:
+   ```bash
+   cd /path/to/vault/.obsidian/plugins/
+   git clone https://github.com/yourusername/obsidian-email-sync.git email-sync
+   ```
 
-## Adding your plugin to the community plugin list
+2. Install dependencies:
+   ```bash
+   cd email-sync
+   npm install
+   ```
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+3. Build the plugin:
+   ```bash
+   npm run build
+   ```
 
-## How to use
+4. Reload Obsidian and enable "Email Sync" in Settings → Community plugins
 
-- Clone this repo.
-- Make sure your NodeJS is at least v16 (`node --version`).
-- `npm i` or `yarn` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+## Configuration
 
-## Manually installing the plugin
+### Basic IMAP Setup
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+1. Open **Settings → Email Sync**
+2. Enter your IMAP server details:
+   - **Host**: Your IMAP server hostname (e.g., `imap.gmail.com`)
+   - **Port**: IMAP port (default: 993 for SSL/TLS)
+   - **Connection Security**: Choose SSL/TLS (recommended)
+   - **Username**: Your email address
+   - **Password**: Your email password or app-specific password
 
-## Improve code quality with eslint (optional)
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code. 
-- To use eslint with this project, make sure to install eslint from terminal:
-  - `npm install -g eslint`
-- To use eslint to analyze this project use this command:
-  - `eslint main.ts`
-  - eslint will then create a report with suggestions for code improvement by file and line number.
-- If your source code is in a folder, such as `src`, you can use eslint with this command to analyze all files in that folder:
-  - `eslint ./src/`
+### Gmail Setup
 
-## Funding URL
+For Gmail, you need to:
+1. Enable IMAP in Gmail settings
+2. Create an app-specific password:
+   - Go to https://myaccount.google.com/apppasswords
+   - Generate a new app password for "Mail"
+   - Use this password in the plugin settings
 
-You can include funding URLs where people who use your plugin can financially support it.
+### OAuth2 Setup (Advanced)
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+For OAuth2 authentication with Gmail or Outlook:
 
-```json
-{
-    "fundingUrl": "https://buymeacoffee.com"
-}
+1. Create OAuth2 credentials:
+   - **Gmail**: Create credentials at https://console.cloud.google.com
+   - **Outlook**: Register app at https://portal.azure.com
+
+2. In plugin settings:
+   - Select **Authentication Method**: OAuth2
+   - Choose your **OAuth2 Provider**
+   - Enter **Client ID** and **Client Secret**
+   - Follow the authorization flow to obtain a **Refresh Token**
+
+### Sync Configuration
+
+- **Sync Folders**: Comma-separated list of folders to sync (e.g., `INBOX, Sent`)
+- **Destination Folder**: Folder in your vault where emails will be stored
+- **Days to Sync**: Number of days back to sync emails from
+- **Archival Threshold**: Days after which deleted emails are permanently archived (0 = disable deletion sync)
+
+### Automatic Sync
+
+- **Auto Sync**: Enable background syncing
+- **Auto Sync Interval**: Interval in minutes between automatic syncs
+
+## Usage
+
+### Manual Sync
+
+1. Click the mail icon in the ribbon, or
+2. Open Command Palette (Ctrl/Cmd+P) and run "Email Sync: Sync emails now"
+
+### Test Connection
+
+Run "Email Sync: Test connection" from the Command Palette to verify your IMAP settings.
+
+### Viewing Emails
+
+Synced emails are stored as Markdown files in your configured destination folder. Each email includes:
+- Subject as title
+- From, To, Date, Folder, and UID metadata
+- Formatted email body
+- Import timestamp
+
+## Email Format
+
+Each email is converted to the following Markdown format:
+
+```markdown
+# Subject Line
+
+## Email Details
+- **From:** sender@example.com
+- **To:** recipient@example.com
+- **Date:** 2023-10-04 at 10:30:00
+- **Folder:** INBOX
+- **UID:** 12345
+
+---
+
+Email body content...
+
+---
+
+*Imported on 2023-10-04T12:00:00.000Z*
 ```
 
-If you have multiple URLs, you can also do:
+## Development
 
-```json
-{
-    "fundingUrl": {
-        "Buy Me a Coffee": "https://buymeacoffee.com",
-        "GitHub Sponsor": "https://github.com/sponsors",
-        "Patreon": "https://www.patreon.com/"
-    }
-}
+### Build Commands
+
+- **Development**: `npm run dev` - Watch mode with auto-rebuild
+- **Production**: `npm run build` - Production build
+- **Test**: `npm test` - Run unit tests
+- **Test Watch**: `npm test:watch` - Run tests in watch mode
+
+### Project Structure
+
+```
+src/
+  main.ts              # Plugin entry point
+  settings.ts          # Settings interface and validation
+  types.ts             # TypeScript interfaces
+  commands/            # Command implementations
+    index.ts
+  ui/                  # UI components
+    settings-tab.ts
+  utils/               # Utility modules
+    imap-client.ts     # IMAP connection and email fetching
+    oauth2.ts          # OAuth2 authentication
+    email-parser.ts    # Email to Markdown conversion
+    sync-manager.ts    # Sync logic and state management
+  __tests__/           # Unit tests
 ```
 
-## API Documentation
+### Testing
 
-See https://github.com/obsidianmd/obsidian-api
+The plugin includes comprehensive unit tests for:
+- Email parsing and Markdown conversion
+- Settings validation
+- OAuth2 URL generation
+- Filename sanitization
+
+Run tests with `npm test`.
+
+## Security & Privacy
+
+- **Local-First**: All emails are stored locally in your vault
+- **No Telemetry**: No data is collected or transmitted to third parties
+- **Secure Credentials**: Passwords and tokens are stored securely using Obsidian's data storage
+- **Explicit Consent**: Network requests are only made when you initiate a sync
+
+## Troubleshooting
+
+### Connection Issues
+
+- Verify your IMAP server settings
+- Ensure IMAP is enabled in your email provider
+- Check firewall settings
+- For Gmail, use an app-specific password
+
+### Build Errors
+
+- Run `npm install` to ensure all dependencies are installed
+- Delete `node_modules` and reinstall if issues persist
+- Ensure you're using Node.js 18+ LTS
+
+### Sync Issues
+
+- Check plugin console for detailed error messages (Ctrl/Cmd+Shift+I)
+- Verify folder names match your IMAP server's folder structure
+- Test connection before syncing
+
+## License
+
+MIT
+
+## Support
+
+For bugs and feature requests, please open an issue on GitHub.
+
+## Credits
+
+Built with the Obsidian Plugin API.
