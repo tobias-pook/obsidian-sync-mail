@@ -1,5 +1,5 @@
 # vscode
-.vscode 
+.vscode
 
 # Intellij
 *.iml
@@ -15,8 +15,12 @@ main.js
 # Exclude sourcemaps
 *.map
 
+# Test coverage
+coverage/
+
 # obsidian
 data.json
+install-plugin.sh
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store

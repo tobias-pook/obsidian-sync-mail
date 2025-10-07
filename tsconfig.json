@@ -14,7 +14,8 @@
     "lib": [
       "DOM",
       "ES2017"
-    ]
+    ],
+    "allowSyntheticDefaultImports": true
   },
   "include": [
     "**/*.ts"

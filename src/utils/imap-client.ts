@@ -1,6 +1,12 @@
 import * as Imap from 'imap';
 import { EmailData, IMAPConnectionConfig } from '../types';
 
+// XOAUTH2 implementation for Gmail
+function generateXOAuth2String(user: string, accessToken: string): string {
+  const authString = `user=${user}\x01auth=Bearer ${accessToken}\x01\x01`;
+  return Buffer.from(authString).toString('base64');
+}
+
 interface ImapBox {
   [key: string]: any;
   children?: ImapBox;
@@ -22,26 +28,49 @@ export class IMAPClient {
 
   constructor(config: IMAPConnectionConfig) {
     this.config = config;
-    this.imap = new (Imap as any)({
+
+    const imapConfig: any = {
       user: config.auth.user,
-      password: config.auth.pass,
       host: config.host,
       port: config.port,
       tls: config.secure,
       tlsOptions: { rejectUnauthorized: false }
-    });
+    };
+
+    // Handle different authentication methods
+    if (config.auth.pass) {
+      // Username/Password authentication (including App Passwords)
+      imapConfig.password = config.auth.pass;
+      console.log('Using password authentication');
+    } else if (config.auth.oauth2) {
+      // OAuth2 authentication - try XOAUTH2 as password
+      const xoauth2String = generateXOAuth2String(config.auth.user, config.auth.oauth2.accessToken);
+      console.log('XOAUTH2 string generated:', xoauth2String.substring(0, 50) + '...');
+
+      // Try using XOAUTH2 string as password (some libraries support this)
+      imapConfig.password = xoauth2String;
+      imapConfig.xoauth2 = xoauth2String;
+
+      console.log('Using XOAUTH2 string as password');
+    }
+
+    // Fix the constructor issue by using the default export
+    this.imap = new (Imap as any).default(imapConfig);
   }
 
   async connect(): Promise<void> {
     return new Promise((resolve, reject) => {
       this.imap.once('ready', () => {
+        console.log('IMAP connection ready');
         resolve();
       });
 
       this.imap.once('error', (err: Error) => {
+        console.error('IMAP connection error:', err);
         reject(err);
       });
 
+      console.log('Attempting IMAP connection...');
       this.imap.connect();
     });
   }

@@ -13,36 +13,68 @@ describe('EmailParser', () => {
   };
 
   describe('emailToMarkdown', () => {
-    it('should convert email to markdown format', () => {
+    it('should convert email to markdown format with YAML frontmatter', () => {
       const markdown = EmailParser.emailToMarkdown(sampleEmail);
-      
+
+      expect(markdown).toContain('---');
+      expect(markdown).toContain('type: incoming email');
+      expect(markdown).toContain('from: sender@example.com');
+      expect(markdown).toContain('to: recipient@example.com');
+      expect(markdown).toContain('folder: INBOX');
+      expect(markdown).toContain('UID: "123"');
       expect(markdown).toContain('# Test Email Subject');
-      expect(markdown).toContain('**From:** sender@example.com');
-      expect(markdown).toContain('**To:** recipient@example.com');
-      expect(markdown).toContain('**Folder:** INBOX');
-      expect(markdown).toContain('**UID:** 123');
       expect(markdown).toContain('This is a test email body.');
+    });
+
+    it('should properly escape YAML values with special characters', () => {
+      const emailWithSpecialChars = {
+        ...sampleEmail,
+        from: '"service@paypal.de" <service@paypal.de>',
+        to: 'Tobias Pook <tobi.p.planet@gmail.com>'
+      };
+      const markdown = EmailParser.emailToMarkdown(emailWithSpecialChars);
+
+      expect(markdown).toContain('from: "\\"service@paypal.de\\" <service@paypal.de>"');
+      expect(markdown).toContain('to: "Tobias Pook <tobi.p.planet@gmail.com>"');
     });
 
     it('should handle empty subject', () => {
       const emailWithEmptySubject = { ...sampleEmail, subject: '' };
       const markdown = EmailParser.emailToMarkdown(emailWithEmptySubject);
-      
+
       expect(markdown).toContain('# No Subject');
     });
 
     it('should handle empty body', () => {
       const emailWithEmptyBody = { ...sampleEmail, body: '' };
       const markdown = EmailParser.emailToMarkdown(emailWithEmptyBody);
-      
+
       expect(markdown).toContain('*No content available*');
+    });
+
+    it('should classify sent emails as outgoing', () => {
+      const sentEmail = { ...sampleEmail, folder: 'Sent' };
+      const markdown = EmailParser.emailToMarkdown(sentEmail);
+
+      expect(markdown).toContain('type: outgoing email');
+    });
+
+    it('should classify automated emails correctly', () => {
+      const automatedEmail = {
+        ...sampleEmail,
+        from: 'noreply@example.com',
+        subject: 'Automated Notification'
+      };
+      const markdown = EmailParser.emailToMarkdown(automatedEmail);
+
+      expect(markdown).toContain('type: automated email');
     });
   });
 
   describe('generateFilename', () => {
     it('should generate filename from date and subject', () => {
       const filename = EmailParser.generateFilename(sampleEmail);
-      
+
       expect(filename).toBe('2023-10-04_Test-Email-Subject.md');
     });
 
@@ -59,7 +91,7 @@ describe('EmailParser', () => {
     it('should handle empty subject', () => {
       const emailWithEmptySubject = { ...sampleEmail, subject: '' };
       const filename = EmailParser.generateFilename(emailWithEmptySubject);
-      
+
       expect(filename).toBe('2023-10-04_email-123.md');
     });
 
@@ -67,7 +99,7 @@ describe('EmailParser', () => {
       const longSubject = 'A'.repeat(100);
       const emailWithLongSubject = { ...sampleEmail, subject: longSubject };
       const filename = EmailParser.generateFilename(emailWithLongSubject);
-      
+
       expect(filename.length).toBeLessThanOrEqual(55);
     });
   });
@@ -76,7 +108,7 @@ describe('EmailParser', () => {
     it('should extract plain text from HTML', () => {
       const html = '<p>This is <strong>bold</strong> text.</p><script>alert("test");</script>';
       const plainText = EmailParser.extractPlainTextFromHtml(html);
-      
+
       expect(plainText).toBe('This is bold text.');
     });
 
@@ -88,7 +120,7 @@ describe('EmailParser', () => {
     it('should decode HTML entities', () => {
       const html = '&lt;test&gt; &amp; &quot;quotes&quot;';
       const plainText = EmailParser.extractPlainTextFromHtml(html);
-      
+
       expect(plainText).toBe('<test> & "quotes"');
     });
   });

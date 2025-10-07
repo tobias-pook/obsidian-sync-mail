@@ -7,6 +7,21 @@ export class OAuth2Manager {
     this.settings = settings;
   }
 
+  async startOAuth2Flow(): Promise<string> {
+    if (!this.settings.oauth2ClientId || !this.settings.oauth2ClientSecret) {
+      throw new Error('OAuth2 Client ID and Client Secret are required');
+    }
+
+    const authUrl = this.getAuthUrl();
+
+    // Open the browser automatically
+    if (typeof window !== 'undefined' && window.open) {
+      window.open(authUrl, '_blank');
+    }
+
+    return authUrl;
+  }
+
   getAuthUrl(): string {
     const baseUrls = {
       gmail: 'https://accounts.google.com/o/oauth2/v2/auth',
@@ -81,6 +96,8 @@ export class OAuth2Manager {
   }
 
   async refreshAccessToken(): Promise<string> {
+    console.log('Refreshing OAuth2 access token...');
+
     const tokenUrls = {
       gmail: 'https://oauth2.googleapis.com/token',
       outlook: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
@@ -99,6 +116,12 @@ export class OAuth2Manager {
       grant_type: 'refresh_token'
     });
 
+    console.log('Token refresh request:', {
+      url: tokenUrl,
+      clientId: this.settings.oauth2ClientId,
+      hasRefreshToken: !!this.settings.oauth2RefreshToken
+    });
+
     try {
       const response = await fetch(tokenUrl, {
         method: 'POST',
@@ -108,14 +131,19 @@ export class OAuth2Manager {
         body: body.toString()
       });
 
+      console.log('Token refresh response status:', response.status);
+
       if (!response.ok) {
         const errorText = await response.text();
+        console.error('Token refresh failed:', errorText);
         throw new Error(`OAuth2 token refresh failed: ${errorText}`);
       }
 
       const tokens = await response.json() as OAuth2TokenResponse;
+      console.log('Token refresh successful, got access token');
       return tokens.access_token;
     } catch (error) {
+      console.error('Token refresh error:', error);
       throw new Error(`Failed to refresh access token: ${error}`);
     }
   }

@@ -4,20 +4,26 @@ export class EmailParser {
   static emailToMarkdown(email: EmailData): string {
     const dateStr = email.date.toISOString().split('T')[0];
     const timeStr = email.date.toLocaleTimeString();
-    
-    const sanitizedSubject = this.sanitizeFilename(email.subject);
+
     const title = email.subject || 'No Subject';
-    
-    const markdown = `# ${title}
 
-## Email Details
-- **From:** ${email.from}
-- **To:** ${email.to}
-- **Date:** ${dateStr} at ${timeStr}
-- **Folder:** ${email.folder}
-- **UID:** ${email.uid}
+    // Determine email type based on folder or content
+    const emailType = this.determineEmailType(email);
 
+    // Escape YAML values to prevent syntax errors
+    const escapedFrom = this.escapeYamlValue(email.from);
+    const escapedTo = this.escapeYamlValue(email.to);
+
+    const markdown = `---
+type: ${emailType}
+from: ${escapedFrom}
+to: ${escapedTo}
+date: ${dateStr} at ${timeStr}
+folder: ${email.folder}
+UID: "${email.uid}"
 ---
+
+# ${title}
 
 ${this.formatEmailBody(email.body)}
 
@@ -50,6 +56,52 @@ ${this.formatEmailBody(email.body)}
     return `${filename}.md`;
   }
 
+  private static escapeYamlValue(value: string): string {
+    // If the value contains special YAML characters, wrap it in quotes
+    if (value.includes('<') || value.includes('>') || value.includes(':') ||
+        value.includes('"') || value.includes("'") || value.includes('\\') ||
+        value.startsWith(' ') || value.endsWith(' ')) {
+      // Escape quotes and backslashes, then wrap in double quotes
+      const escaped = value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      return `"${escaped}"`;
+    }
+    return value;
+  }
+
+  private static determineEmailType(email: EmailData): string {
+    // Check if it's from a sent folder
+    if (email.folder.toLowerCase().includes('sent') ||
+        email.folder.toLowerCase().includes('outbox') ||
+        email.folder.toLowerCase().includes('drafts')) {
+      return 'outgoing email';
+    }
+
+    // Check for automated emails based on common patterns (check this first)
+    const automatedPatterns = [
+      'noreply', 'no-reply', 'donotreply', 'do-not-reply',
+      'automated', 'system', 'notification', 'alert',
+      'newsletter', 'marketing', 'promotion'
+    ];
+
+    const fromLower = email.from.toLowerCase();
+    const subjectLower = email.subject.toLowerCase();
+
+    for (const pattern of automatedPatterns) {
+      if (fromLower.includes(pattern) || subjectLower.includes(pattern)) {
+        return 'automated email';
+      }
+    }
+
+    // Check if it's from common incoming folders
+    if (email.folder.toLowerCase().includes('inbox') ||
+        email.folder.toLowerCase().includes('received')) {
+      return 'incoming email';
+    }
+
+    // Default to incoming email
+    return 'incoming email';
+  }
+
   private static sanitizeFilename(str: string): string {
     return str
       .replace(/[<>:"/\\|?*]/g, '')
@@ -74,7 +126,7 @@ ${this.formatEmailBody(email.body)}
 
     for (const line of lines) {
       const trimmed = line.trim();
-      
+
       if (trimmed === '') {
         formattedLines.push('');
         continue;
@@ -96,7 +148,7 @@ ${this.formatEmailBody(email.body)}
 
   static extractPlainTextFromHtml(html: string): string {
     if (!html) return '';
-    
+
     return html
       .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
       .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')

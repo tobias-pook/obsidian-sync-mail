@@ -2,7 +2,7 @@
 # install-plugin.sh
 # Installation script for Email Sync Obsidian plugin
 
-VAULT_PATH="/path/to/your/vault"  # Change this to your vault path
+VAULT_PATH="/home/tobiasp/Projects/chapters/obsidian/chapters"  # Change this to your vault path
 PLUGIN_DIR="$VAULT_PATH/.obsidian/plugins/email-sync"
 
 # Check if vault path is set

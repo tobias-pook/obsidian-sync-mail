@@ -87,6 +87,34 @@ export class EmailSyncPlugin extends Plugin {
     }
   }
 
+  async resetSyncIndex() {
+    if (!this.syncManager) {
+      new Notice('Sync manager not initialized');
+      return;
+    }
+
+    try {
+      await this.syncManager.resetSyncIndex();
+    } catch (error) {
+      console.error('Reset sync index failed:', error);
+      throw error;
+    }
+  }
+
+  async updateSyncIndex() {
+    if (!this.syncManager) {
+      new Notice('Sync manager not initialized');
+      return;
+    }
+
+    try {
+      return await this.syncManager.updateSyncIndex();
+    } catch (error) {
+      console.error('Update sync index failed:', error);
+      throw error;
+    }
+  }
+
   private startAutoSync() {
     this.stopAutoSync();
 

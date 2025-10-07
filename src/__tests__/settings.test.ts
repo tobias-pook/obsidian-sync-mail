@@ -21,7 +21,7 @@ describe('Settings', () => {
 
     it('should have sensible default values', () => {
       expect(DEFAULT_SETTINGS.imapPort).toBe(993);
-      expect(DEFAULT_SETTINGS.authMethod).toBe('password');
+      expect(DEFAULT_SETTINGS.authMethod).toBe('outlook_api');
       expect(DEFAULT_SETTINGS.connectionSecurity).toBe('ssl');
       expect(DEFAULT_SETTINGS.syncFolders).toEqual(['INBOX', 'Sent']);
       expect(DEFAULT_SETTINGS.destinationFolder).toBe('Emails');

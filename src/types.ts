@@ -1,9 +1,10 @@
 export interface EmailSyncSettings {
+  // Legacy IMAP settings (kept for backward compatibility)
   imapHost: string;
   imapPort: number;
   username: string;
   password: string;
-  authMethod: 'password' | 'oauth2';
+  authMethod: 'password' | 'oauth2' | 'app_password' | 'gmail_api' | 'outlook_api';
   oauth2Provider: 'gmail' | 'outlook' | 'custom';
   oauth2ClientId: string;
   oauth2ClientSecret: string;

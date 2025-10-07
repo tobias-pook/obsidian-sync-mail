@@ -31,7 +31,7 @@ describe('OAuth2Manager', () => {
   describe('getAuthUrl', () => {
     it('should generate Gmail auth URL', () => {
       const authUrl = oauth2Manager.getAuthUrl();
-      
+
       expect(authUrl).toContain('accounts.google.com');
       expect(authUrl).toContain('client_id=test-client-id');
       expect(decodeURIComponent(authUrl)).toContain('scope=https://www.googleapis.com/auth/gmail.readonly');
@@ -42,7 +42,7 @@ describe('OAuth2Manager', () => {
       const outlookSettings = { ...mockSettings, oauth2Provider: 'outlook' as const };
       const outlookManager = new OAuth2Manager(outlookSettings);
       const authUrl = outlookManager.getAuthUrl();
-      
+
       expect(authUrl).toContain('login.microsoftonline.com');
       expect(authUrl).toContain('client_id=test-client-id');
       expect(decodeURIComponent(authUrl)).toContain('scope=https://graph.microsoft.com/Mail.Read');
@@ -51,7 +51,7 @@ describe('OAuth2Manager', () => {
     it('should throw error for unsupported provider', () => {
       const customSettings = { ...mockSettings, oauth2Provider: 'custom' as const };
       const customManager = new OAuth2Manager(customSettings);
-      
+
       expect(() => customManager.getAuthUrl()).toThrow('Unsupported OAuth2 provider: custom');
     });
   });
@@ -60,14 +60,14 @@ describe('OAuth2Manager', () => {
     it('should return true for expired token', () => {
       const tokenTimestamp = Date.now() - 3600000;
       const expiresIn = 1800;
-      
+
       expect(oauth2Manager.isTokenExpired(tokenTimestamp, expiresIn)).toBe(true);
     });
 
     it('should return false for valid token', () => {
       const tokenTimestamp = Date.now();
       const expiresIn = 3600;
-      
+
       expect(oauth2Manager.isTokenExpired(tokenTimestamp, expiresIn)).toBe(false);
     });
   });
@@ -76,7 +76,7 @@ describe('OAuth2Manager', () => {
     it('should throw error for unsupported provider', async () => {
       const customSettings = { ...mockSettings, oauth2Provider: 'custom' as const };
       const customManager = new OAuth2Manager(customSettings);
-      
+
       await expect(customManager.exchangeCodeForTokens('test-code'))
         .rejects.toThrow('Unsupported OAuth2 provider: custom');
     });
@@ -86,7 +86,7 @@ describe('OAuth2Manager', () => {
     it('should throw error for unsupported provider', async () => {
       const customSettings = { ...mockSettings, oauth2Provider: 'custom' as const };
       const customManager = new OAuth2Manager(customSettings);
-      
+
       await expect(customManager.refreshAccessToken())
         .rejects.toThrow('Unsupported OAuth2 provider: custom');
     });
